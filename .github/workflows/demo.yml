@@ -1,0 +1,40 @@
+name: Demo checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Python and R
+        run: |
+          python3 --version
+          if ! command -v Rscript >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends r-base-core
+          fi
+          Rscript --version
+      - name: Test CSV files and plotting
+        run: python3 -m unittest discover -s tests -v
+      - name: Run the documented example
+        run: |
+          python3 pipeline/run_demo.py
+          Rscript --vanilla pipeline/step04_efficiency_statistics.R
+          test -s results/demo/figures/editing_rate_hist.png
+      - name: Execute the notebook
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -r requirements.txt
+          jupyter nbconvert --to notebook --execute notebooks/RT_screening_demo.ipynb --output-dir results/demo
