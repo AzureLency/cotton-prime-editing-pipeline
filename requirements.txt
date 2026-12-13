@@ -1,9 +1,4 @@
-pandas
-numpy
-biopython
-matplotlib
-scikit-learn
-jupyter
-seaborn
-plotly
-openai
+# Optional Jupyter environment. The CSV demo itself uses only the standard library.
+jupyterlab>=4,<5
+nbconvert>=7,<8
+ipykernel>=6,<8

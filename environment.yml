@@ -1,11 +1,10 @@
 name: cotton-pe
 channels:
-  - defaults
+  - conda-forge
+  - nodefaults
 dependencies:
-  - python=3.10
-  - pandas
-  - numpy
-  - biopython
-  - matplotlib
-  - scikit-learn
-  - jupyter
+  - python=3.12
+  - r-base
+  - jupyterlab>=4,<5
+  - nbconvert>=7,<8
+  - ipykernel>=6,<8
