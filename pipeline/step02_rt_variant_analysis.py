@@ -1,16 +1,19 @@
-import pandas as pd
-import random
+"""Generate synthetic rows for an RT table formatting example."""
 
-variants = []
+from random import Random
 
-for i in range(50):
-    variants.append({
-        "RT_variant": f"RTv{i+1}",
-        "editing_efficiency": round(random.uniform(12, 48), 2)
-    })
+from demo_io import DEFAULT_OUTPUT, write_table
 
-df = pd.DataFrame(variants)
 
-df.to_csv("results/tables/rt_variant_scores.csv", index=False)
+def run(output=DEFAULT_OUTPUT, seed=42):
+    rng = Random(seed)
+    rows = (
+        (f"RTv{i}", f"{rng.uniform(12, 48):.2f}", "synthetic")
+        for i in range(1, 51)
+    )
+    write_table(output, "rt_variant_scores.csv",
+                ("RT_variant", "editing_efficiency", "data_source"), rows)
 
-print("RT variant analysis completed.")
+
+if __name__ == "__main__":
+    run()

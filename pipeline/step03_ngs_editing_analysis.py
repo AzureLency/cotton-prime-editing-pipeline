@@ -1,17 +1,19 @@
-import pandas as pd
-import random
+"""Generate synthetic sample summaries for the plotting example."""
 
-samples = []
+from random import Random
 
-for i in range(20):
-    samples.append({
-        "sample": f"S{i+1}",
-        "editing_rate": round(random.uniform(5, 80), 2),
-        "indel_rate": round(random.uniform(0.1, 5), 2)
-    })
+from demo_io import DEFAULT_OUTPUT, write_table
 
-df = pd.DataFrame(samples)
 
-df.to_csv("results/tables/ngs_summary.csv", index=False)
+def run(output=DEFAULT_OUTPUT, seed=42):
+    rng = Random(f"samples:{seed}")
+    rows = (
+        (f"S{i}", f"{rng.uniform(5, 80):.2f}", f"{rng.uniform(0.1, 5):.2f}", "synthetic")
+        for i in range(1, 21)
+    )
+    write_table(output, "ngs_summary.csv",
+                ("sample", "editing_rate", "indel_rate", "data_source"), rows)
 
-print("NGS analysis completed.")
+
+if __name__ == "__main__":
+    run()
