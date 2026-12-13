@@ -1,53 +1,66 @@
 # Cotton Prime Editing Pipeline
 
 [![Demo checks](https://github.com/AzureLency/cotton-prime-editing-pipeline/actions/workflows/demo.yml/badge.svg?branch=main)](https://github.com/AzureLency/cotton-prime-editing-pipeline/actions/workflows/demo.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-17695b)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-245781)](https://www.python.org/)
 
-Small, reproducible examples for working with tables from cotton prime-editing studies.
-Use Python to check candidate metadata, Jupyter to inspect an RT table, and R to plot a sample summary.
+Turn a per-sample CSV from a cotton prime-editing study into an offline HTML report or a machine-readable JSON summary. The reporting command runs locally with **Python 3.10+** and uses only the standard library.
 
-**Data status** — All percentages are synthetic. The examples cover file handling and visualization only. They do not design guides, predict RT activity, or process sequencing reads.
+[Download the latest release](https://github.com/AzureLency/cotton-prime-editing-pipeline/releases/latest) · [Input format and examples](docs/report.md) · [Changelog](CHANGELOG.md)
 
-## Quick start
+## Generate a report
 
-From the repository root, run the following command with Python 3.10 or newer.
-The CSV examples use only the standard library.
+**With the portable ZIP**, extract the files and run `python report.py samples.csv -o summary.html` in the extracted directory. Open `summary.html` in a browser.
+
+**With a source checkout**, run these commands from the repository root to generate an example table and report.
 
 ```bash
 python pipeline/run_demo.py
+python pipeline/report.py results/demo/tables/ngs_summary.csv -o results/summary.html
 ```
 
-Open `results/demo/tables/` to inspect the three CSVs.
-
-| Output | Rows | Where the values come from |
-| --- | ---: | --- |
-| `pegRNA_design.csv` | 3 | IDs, targets and lengths copied from the [example CSV](data/pegRNA_library/pegRNA_candidates.csv) after validation |
-| `rt_variant_scores.csv` | 50 | Synthetic RT labels and percentages for the notebook |
-| `ngs_summary.csv` | 20 | Synthetic sample IDs and percentages for the R plot |
-
-The tables are independent. The first table carries `data_source=example`, and both generated tables carry `data_source=synthetic`. The short [FASTA example](data/reference/Gh_D03_reference.fa) is unused.
-
-The default seed is `42`. Rerunning replaces the demo tables in the selected directory.
-Use a separate directory to compare runs or keep the default example intact.
+To summarize your own data, replace `samples.csv` with the path to your table.
 
 ```bash
-python pipeline/run_demo.py --seed 7 --output-dir results/alternate
+python pipeline/report.py samples.csv -o results/study.html
+python pipeline/report.py samples.csv -o results/study.json
 ```
 
-## Explore the output
+Reports use new file names to protect existing results. Omit `-o` to print JSON to the terminal.
 
-### Plot the sample summary with base R
+## Input and interpretation
+
+Start with one row per sample and three required columns. The optional `data_source` column identifies the origin of the values. These two example rows are synthetic.
+
+```csv
+sample,editing_rate,indel_rate,data_source
+S01,3.25,0.85,synthetic
+S02,5.75,1.15,synthetic
+```
+
+| Metric | Minimum | Median | Mean | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Editing rate | 3.25% | 4.50% | 4.50% | 5.75% |
+| Indel rate | 0.85% | 1.00% | 1.00% | 1.15% |
+
+The command takes precomputed percentages in the range 0–100. Each sample receives equal weight regardless of read depth. Input checks catch duplicate IDs, missing values, out-of-range percentages and mixed source labels. Reports omit sample identifiers and file paths.
+
+## Additional tools
+
+| Tool | Purpose |
+| --- | --- |
+| [Candidate table](pipeline/step01_design_pegRNA.py) | Validate and copy the [bundled metadata](data/pegRNA_library/pegRNA_candidates.csv), preserving IDs, targets and lengths. |
+| [Example generator](pipeline/run_demo.py) | Write three independent tables to `results/demo/tables/`. Use `--seed 7 --output-dir results/alternate` to keep a separate run. |
+| [RT notebook](notebooks/RT_screening_demo.ipynb) | Inspect source labels and the distribution of 50 synthetic values. |
+| [R plot](pipeline/step04_efficiency_statistics.R) | Draw a histogram of 20 synthetic sample percentages with base R. |
+
+The bundled RT and sample percentages are simulated. The report command reads summary tables directly. Raw read processing, guide design and activity prediction are outside the scope of this release.
+
+After generating the default example, the optional R and Jupyter tools can be run independently.
 
 ```bash
 Rscript --vanilla pipeline/step04_efficiency_statistics.R
 ```
-
-The script checks the synthetic labels and writes `results/demo/figures/editing_rate_hist.png`.
-For a custom directory, pass the same directory as the last argument, for example `Rscript --vanilla pipeline/step04_efficiency_statistics.R results/alternate`.
-
-### Inspect the RT table in Jupyter
-
-After the default run, open the [RT example notebook](notebooks/RT_screening_demo.ipynb).
-It checks the source labels, previews three rows and counts values in ten-point bins.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -56,12 +69,8 @@ jupyter lab notebooks/RT_screening_demo.ipynb
 
 For an environment with both R and Jupyter, use `conda env create -f environment.yml` and `conda activate cotton-pe`.
 
-## Maintenance
+## Contributing
 
-```bash
-python -m unittest discover -s tests -v
-```
+See the [contribution guide](CONTRIBUTING.md) for local checks, packaging and bug reports. Run the suite with `python -m unittest discover -s tests -v`.
 
-Tests run in temporary directories. They check input validation, preservation of the example rows, reproducibility and output labels. The PNG test skips when `Rscript` is missing. [GitHub Actions](.github/workflows/demo.yml) runs the suite with R and executes the notebook on pull requests and updates to `main`.
-
-**For users of earlier scripts** — The individual script names still work. Generated files now live under `results/demo/` to keep them separate from older results. The candidate table preserves `pegRNA_ID` and the lengths in the input file. All three tables now include `data_source`.
+Released under the [MIT License](LICENSE).

@@ -27,9 +27,12 @@ jobs:
           Rscript --version
       - name: Test CSV files and plotting
         run: python3 -m unittest discover -s tests -v
+      - name: Build and verify the portable report
+        run: python3 scripts/build_release.py
       - name: Run the documented example
         run: |
           python3 pipeline/run_demo.py
+          python3 pipeline/report.py results/demo/tables/ngs_summary.csv -o results/summary.html
           Rscript --vanilla pipeline/step04_efficiency_statistics.R
           test -s results/demo/figures/editing_rate_hist.png
       - name: Execute the notebook
